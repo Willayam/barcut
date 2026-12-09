@@ -36,8 +36,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private let monitor = ClipboardMonitor()
     private var editorWindows: [NSWindow] = []
     private let panel = HistoryPanel(
-        shortcutEnabled: UserDefaults.standard.object(forKey: "openShortcutEnabled") as? Bool ?? true
+        shortcutEnabled: UserDefaults.standard.object(forKey: "openShortcutEnabled") as? Bool ?? true,
+        updatesEnabled: UserDefaults.standard.object(forKey: "automaticUpdatesEnabled") as? Bool ?? true
     )
+    /// An update restarts BarCut, so it waits while the history, an editor or a question is open,
+    /// and while a screenshot is still arriving.
+    private lazy var updater = Updater { [weak self] in
+        guard let self else { return false }
+        return !self.popover.isShown && self.editorWindows.isEmpty
+            && NSApplication.shared.modalWindow == nil && !self.monitor.hasPendingScreenshots
+    }
     private var cancellables: Set<AnyCancellable> = []
     private var hotKey: GlobalHotKey?
     private var keyMonitor: Any?
@@ -141,6 +149,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 }
                 .store(in: &cancellables)
         }
+        panel.$updatesEnabled
+            .sink { [weak self] enabled in
+                UserDefaults.standard.set(enabled, forKey: "automaticUpdatesEnabled")
+                if enabled {
+                    self?.updater.start()
+                } else {
+                    self?.updater.stop()
+                }
+            }
+            .store(in: &cancellables)
         let environment = ProcessInfo.processInfo.environment
         if let path = environment["BARCUT_ANNOTATE"], FileManager.default.isReadableFile(atPath: path),
            let image = NSImage(contentsOfFile: path) {

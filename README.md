@@ -11,7 +11,7 @@ BarCut requires macOS 26 or later on an Apple silicon Mac (M1 or later).
 2. Open the disk image and drag BarCut into Applications.
 3. Open BarCut from Applications. If macOS asks for access to your screenshot folder, click Allow.
 
-Look for BarCut in the menu bar. To update, quit BarCut and replace the app with the new download.
+Look for BarCut in the menu bar. BarCut keeps itself up to date.
 Developers can build from source by following [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Use BarCut
@@ -44,7 +44,7 @@ BarCut copies the image after every change, so you can paste at any point. Press
 result to the history and close the editor. Escape closes it without adding anything.
 
 Open the menu in the history panel to clear history, enable Open at Login, turn the ⇧⌘2 shortcut
-off, or quit. Clear History asks before it deletes anything. BarCut does not enable Open at Login
+or Update Automatically off, or quit. Clear History asks before it deletes anything. BarCut does not enable Open at Login
 unless you turn it on.
 
 If a screenshot does not appear, confirm that macOS saves screenshots to an existing folder. BarCut
@@ -52,8 +52,13 @@ watches the location configured by `com.apple.screencapture`, which is the Deskt
 
 ## Privacy
 
-BarCut works locally and makes no network requests. It checks the system pasteboard twice per second,
-but only imports image data. It also watches the macOS screenshot folder while it is running.
+Your images never leave your Mac. BarCut checks the system pasteboard twice per second, but only
+imports image data. It also watches the macOS screenshot folder while it is running.
+
+BarCut makes one kind of network request. When it starts, and once a day after that, it asks GitHub
+for the latest release and downloads it if it is newer. The request carries no information about you
+or your images. Turn Update Automatically off in the BarCut menu and BarCut makes no network
+requests at all.
 
 The app stores up to ten PNG files and a manifest at:
 
@@ -82,6 +87,9 @@ Review the path before running that command.
 - Only 560-pixel thumbnails stay in memory. The annotation editor loads the full PNG when needed.
 - Storage writes are atomic. BarCut repairs a damaged manifest from the PNG files at the next launch.
 - A process lock prevents more than one BarCut instance from running.
+- An update is installed only when its code signature satisfies the running app's own designated
+  requirement and its version is newer. BarCut waits until the history and the editor are closed,
+  replaces itself and starts the new copy.
 
 ## Contributing
 

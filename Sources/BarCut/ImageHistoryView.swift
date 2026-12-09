@@ -56,6 +56,7 @@ struct ImageHistoryView: View {
                     }
                 ))
                 Toggle("Open with \(GlobalHotKey.openHistoryLabel)", isOn: $panel.shortcutEnabled)
+                Toggle("Update Automatically", isOn: $panel.updatesEnabled)
                 Divider()
                 Button("Clear History…", role: .destructive, action: onClear)
                     .disabled(monitor.images.isEmpty)
@@ -136,9 +137,11 @@ final class HistoryPanel: ObservableObject {
     /// Set only while the popover is driven from the keyboard.
     @Published var selectedID: ImageID?
     @Published var shortcutEnabled: Bool
+    @Published var updatesEnabled: Bool
 
-    init(shortcutEnabled: Bool) {
+    init(shortcutEnabled: Bool, updatesEnabled: Bool) {
         self.shortcutEnabled = shortcutEnabled
+        self.updatesEnabled = updatesEnabled
     }
 }
 
