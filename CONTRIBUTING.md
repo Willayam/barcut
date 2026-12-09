@@ -27,6 +27,9 @@ swift build -c release
 git diff --check
 ```
 
+A change to self-update also needs `./scripts/verify-update.sh`. It makes a signed test copy update
+itself from a local feed and checks that it refuses a release from another signer or an older one.
+
 Keep pull requests limited to one change. Explain user-visible behavior and add tests for storage,
 clipboard, or screenshot monitoring changes. Do not include screenshots or clipboard contents from
 other people in fixtures or bug reports.

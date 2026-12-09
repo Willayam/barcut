@@ -1,0 +1,7 @@
+# Update with the code signature as the trust check
+
+BarCut replaces itself with the latest GitHub release. It installs a download only when the download's code signature satisfies the running app's own designated requirement, which for a release names the bundle identifier and the Developer ID team, when it is notarized if the running app is, and when the version sealed inside that signature is newer than the running one. The feed and the download address decide nothing, so a changed feed, a redirected download or a replayed old release cannot install anything.
+
+Sparkle was the alternative. It was not chosen because the release already ships a signed, notarized zip at a fixed address, the package has no third-party dependencies, and Sparkle would add a framework to embed and sign in a hand-built bundle plus a second signing key to keep. If BarCut ever needs release channels, staged rollouts or update notes shown to the user, Sparkle becomes the better choice.
+
+An update waits until the history and the annotation editor are closed and no **Pending Screenshot** is waiting, because replacing the app ends the running copy. A **Screenshot** or **Clipboard Image** that arrives while no copy is running, about a second, is not imported. The old copy is not kept, so a release that cannot start leaves the user without BarCut until they install again. The update refuses a release that needs a newer macOS than the Mac has.

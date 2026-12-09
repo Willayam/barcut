@@ -60,6 +60,7 @@ final class ClipboardMonitor: ObservableObject {
     private var clipboardCancellable: AnyCancellable?
     private var knownFiles: Set<String> = []
     private var pendingScreenshots: [String: PendingScreenshot] = [:]
+    var hasPendingScreenshots: Bool { !pendingScreenshots.isEmpty }
     private var pendingRetryWorkItem: DispatchWorkItem?
     private var directorySource: DispatchSourceFileSystemObject?
     private var watchedDirectory: FileIdentity?
