@@ -11,11 +11,15 @@ enum StatusItemIcon {
     private static let gap: CGFloat = 7
     private static let markInset: CGFloat = 8
 
-    static func image(latest: CGImage?, onDarkBar: Bool) -> NSImage {
-        let ink: NSColor = onDarkBar ? .white : NSColor.black.withAlphaComponent(0.85)
+    static func image(latest: CGImage?) -> NSImage {
         let markX = latest == nil ? markInset : coverInset + coverSize + gap
         let size = NSSize(width: markX + markSize + markInset, height: height)
+        // AppKit runs this block each time it draws the item, with the appearance of the menu bar
+        // it is drawing into. The bar turns light or dark with the wallpaper behind it, and can
+        // differ between displays, so the colour is chosen here and not when the image is made.
         let image = NSImage(size: size, flipped: true) { bounds in
+            let onDarkBar = NSAppearance.currentDrawing().bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            let ink: NSColor = onDarkBar ? .white : NSColor.black.withAlphaComponent(0.85)
             // Black needs less opacity than white to look equally faint.
             ink.withAlphaComponent(onDarkBar ? 0.16 : 0.09).setFill()
             NSBezierPath(roundedRect: bounds, xRadius: height / 2, yRadius: height / 2).fill()
