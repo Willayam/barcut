@@ -2,6 +2,11 @@
 
 This project follows semantic versioning. Release dates use ISO 8601 format.
 
+## 1.3.2 - 2026-12-09
+
+- Fixed BarCut using a large share of one processor core all the time in 1.3.0 and 1.3.1. The new
+  menu bar item redrew itself in a loop. It was worst with more than one display.
+
 ## 1.3.1 - 2026-12-09
 
 - No changes to the app. This release confirms that 1.3.0 updates itself.
