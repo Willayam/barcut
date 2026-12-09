@@ -2,6 +2,11 @@
 
 This project follows semantic versioning. Release dates use ISO 8601 format.
 
+## 1.2.2 - 2026-12-09
+
+- The menu bar item now shows your latest image beside the BarCut mark, on a faint pill that follows
+  the menu bar's light or dark colour.
+
 ## 1.2.1 - 2026-11-24
 
 - New app icon, with light, dark and tinted versions.

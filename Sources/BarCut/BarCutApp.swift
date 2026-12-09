@@ -30,6 +30,8 @@ enum BarCutApp {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem!
+    private var latestCover: CGImage?
+    private var barAppearance: NSKeyValueObservation?
     private var popover: NSPopover!
     private let monitor = ClipboardMonitor()
     private var editorWindows: [NSWindow] = []
@@ -49,9 +51,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = statusItem.button {
-            let image = NSImage(systemSymbolName: "photo.on.rectangle.angled", accessibilityDescription: "BarCut")
-            image?.isTemplate = true
-            button.image = image
             button.imagePosition = .imageOnly
             button.title = ""
             button.action = #selector(statusItemClicked)
@@ -84,6 +83,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 )
             }
             .store(in: &cancellables)
+
+        monitor.$images
+            .map(\.first)
+            .removeDuplicates { $0?.id == $1?.id }
+            .sink { [weak self] latest in
+                self?.latestCover = latest?.thumbnail
+                self?.refreshStatusIcon()
+            }
+            .store(in: &cancellables)
+        // The menu bar turns light or dark with the wallpaper behind it, not with the system setting.
+        barAppearance = statusItem.button?.observe(\.effectiveAppearance) { [weak self] _, _ in
+            Task { @MainActor in self?.refreshStatusIcon() }
+        }
 
         // Copying is the last step in the popover. The keyboard goes back at once, so ⌘V right
         // after the copy reaches the app the user came from. The popover leaves once "Copied" has
@@ -134,6 +146,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
            let image = NSImage(contentsOfFile: path) {
             openAnnotationEditor(image: image, initialTool: environment["BARCUT_ANNOTATE_TOOL"] == "crop" ? .crop : .arrow)
         }
+    }
+
+    private func refreshStatusIcon() {
+        guard let button = statusItem.button else { return }
+        button.image = StatusItemIcon.image(
+            latest: latestCover,
+            onDarkBar: button.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        )
     }
 
     @objc private func statusItemClicked() {
